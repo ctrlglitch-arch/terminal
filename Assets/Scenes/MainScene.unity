@@ -132,7 +132,7 @@ GameObject:
   - component: {fileID: 91883803}
   - component: {fileID: 91883805}
   - component: {fileID: 91883806}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Backpack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -323,7 +323,7 @@ GameObject:
   - component: {fileID: 145931182}
   - component: {fileID: 145931185}
   - component: {fileID: 145931186}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -760,6 +760,7 @@ Transform:
   m_Children:
   - {fileID: 2099493128}
   - {fileID: 91883802}
+  - {fileID: 1438420749}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &405541280
@@ -771,7 +772,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 405541281}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1599,7 +1600,7 @@ GameObject:
   - component: {fileID: 1438420747}
   - component: {fileID: 1438420746}
   - component: {fileID: 1438420745}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: TestObj1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1769,12 +1770,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1438420744}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 7.79, y: -2.7, z: 0}
   m_LocalScale: {x: 0.2296, y: 0.4175, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 312932111}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1624314580
 GameObject:
@@ -2089,7 +2090,7 @@ GameObject:
   - component: {fileID: 2099493131}
   - component: {fileID: 2099493132}
   - component: {fileID: 2099493133}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Door1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2305,4 +2306,3 @@ SceneRoots:
   - {fileID: 405541281}
   - {fileID: 692588727}
   - {fileID: 1344536492}
-  - {fileID: 1438420749}

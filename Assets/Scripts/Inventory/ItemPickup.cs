@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -31,7 +32,7 @@ public class ItemPickup : MonoBehaviour
         if (item != null)
         {
             if (!inv.HasBag) { Debug.Log("You need a bag to carry " + item.displayName); return; }
-            if (!inv.Add(item)) { Debug.Log("Bag is full"); return; }
+            if (!inv.Add(item, gameObject)) { Debug.Log("Bag is full"); return; }
             Debug.Log("Picked up " + item.displayName);
         }
 
@@ -43,5 +44,17 @@ public class ItemPickup : MonoBehaviour
 
         if (destroyOnPickup) Destroy(gameObject);
         else if (hideAfterPickup) gameObject.SetActive(false);
+
+       
+    }
+    public void ResetForDrop()
+    {
+        taken = false;
+        destroyOnPickup = false;
+        var interactable = GetComponent<Interactable>();
+        if (interactable != null)
+        {
+            interactable.SetCanInteract(true);
+        }
     }
 }

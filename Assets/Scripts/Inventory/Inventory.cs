@@ -18,6 +18,7 @@ public class Inventory : MonoBehaviour
     [SerializeField] private string dropLayer = "Midground";
 
     private ItemData[] slots;
+    private GameObject[] slotObjects;
     private int selected;
     private Transform player;
 
@@ -30,7 +31,9 @@ public class Inventory : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        slots = new ItemData[Mathf.Max(1, maxSlots)];
+        int count = Mathf.Max(1, maxSlots);
+        slots = new ItemData[count];
+        slotObjects = new GameObject[count];
     }
 
     void Start()
@@ -74,7 +77,7 @@ public class Inventory : MonoBehaviour
         OnChanged?.Invoke();
     }
 
-    public bool Add(ItemData item)
+    public bool Add(ItemData item, GameObject worldObject = null)
     {
         if (!hasBag || item == null) return false;
         for (int i = 0; i < slots.Length; i++)
@@ -82,6 +85,7 @@ public class Inventory : MonoBehaviour
             if (slots[i] == null)
             {
                 slots[i] = item;
+                slotObjects[i] = worldObject;
                 OnChanged?.Invoke();
                 return true;
             }
@@ -103,6 +107,11 @@ public class Inventory : MonoBehaviour
             if (slots[i] != null && slots[i].itemId == itemId)
             {
                 slots[i] = null;
+                if (slotObjects[i] != null)
+                {
+                    Destroy(slotObjects[i]);
+                    slotObjects[i] = null;
+                }
                 OnChanged?.Invoke();
                 return true;
             }
@@ -115,9 +124,14 @@ public class Inventory : MonoBehaviour
         ItemData item = slots[selected];
         if (item == null) { Debug.Log("Nothing in this slot"); return; }
 
+        GameObject worldObj = slotObjects[selected];
         slots[selected] = null;
+        slotObjects[selected] = null;
         OnChanged?.Invoke();
-        SpawnDropped(item);
+        if (worldObj != null) { 
+            DropExisting(worldObj);
+        } else 
+            SpawnDropped(item);
         Debug.Log("Dropped " + item.displayName);
     }
 
@@ -153,6 +167,35 @@ public class Inventory : MonoBehaviour
 
         interactable.SetPrompt("[e] pick up" + item.displayName);
         interactable.AddInteractListener(pickup.Pickup);
+    }
+
+
+    void DropExisting(GameObject obj)
+    {
+        Vector3 pos = player != null ? player.position + new Vector3(0f, 0.2f, 0f) : transform.position;
+
+        obj.transform.SetParent(null, true);
+        obj.transform.position = pos;
+
+        int interactableLayer = LayerMask.NameToLayer("Interactable");
+        if (interactableLayer != -1)
+            obj.layer = interactableLayer;
+
+        var col = obj.GetComponent<Collider2D>();
+        if (col == null) col = obj.AddComponent<BoxCollider2D>();
+        col.isTrigger = false;
+
+        var rb = obj.GetComponent<Rigidbody2D>();
+        if (rb == null) rb = obj.AddComponent<Rigidbody2D>();
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        var playerRb = player != null ? player.GetComponent<Rigidbody2D>() : null;
+        rb.gravityScale = playerRb != null ? playerRb.gravityScale : 1f;
+        rb.freezeRotation = true;
+
+        var pickup = obj.GetComponent<ItemPickup>();
+        if (pickup != null) pickup.ResetForDrop();
+
+        obj.SetActive(true);
     }
 
     static Sprite defaultSprite;
