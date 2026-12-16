@@ -40,4 +40,15 @@ public class Interactable : MonoBehaviour
     {
         canInteract = value;
     }
+
+    public void SetPrompt(string prompt)
+    {
+        interactionPrompt = prompt;
+    }
+
+    public void AddInteractListener(UnityAction action)
+    {
+        if (onInteract == null) onInteract = new UnityEvent();
+        onInteract.AddListener(action);
+    }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -16,6 +15,7 @@ public class Inventory : MonoBehaviour
     [SerializeField] private int maxSlots = 2;
     [SerializeField] private bool hasBag = false;
     [SerializeField] private KeyCode dropKey = KeyCode.G;
+    [SerializeField] private string dropLayer = "Midground";
 
     private ItemData[] slots;
     private int selected;
@@ -124,35 +124,35 @@ public class Inventory : MonoBehaviour
     // Builds a pickable object on the floor next to the player.
     void SpawnDropped(ItemData item)
     {
-        Vector3 pos = player != null ? player.position + new Vector3(0.7f, 0f, 0f) : transform.position;
+        Vector3 pos = player != null ? player.position + new Vector3(0.7f, 0.2f, 0f) : transform.position;
 
         var go = new GameObject("Dropped " + item.displayName);
         go.transform.position = pos;
 
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = item.icon != null ? item.icon : DefaultSprite();
+        sr.sortingLayerName = dropLayer;
         sr.sortingOrder = 10;
 
         var col = go.AddComponent<BoxCollider2D>();
-        col.isTrigger = true;
+        col.isTrigger = false;
+
+        var rb = go.AddComponent<Rigidbody2D>();
+        var playerRb = player.GetComponent<Rigidbody2D>();
+        rb.gravityScale = playerRb != null ? playerRb.gravityScale : 1f;
+        rb.freezeRotation = true;
+
+        foreach (var slot in player.GetComponentsInChildren<Collider2D>()) {
+            Physics2D.IgnoreCollision(col, slot, true);
+        }
+
 
         var interactable = go.AddComponent<Interactable>();
         var pickup = go.AddComponent<ItemPickup>();
         pickup.SetupDropped(item);
 
-        // Interactable keeps its events private, so connect them here.
-        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
-        FieldInfo evField = typeof(Interactable).GetField("onInteract", flags);
-        if (evField != null)
-        {
-            var ev = evField.GetValue(interactable) as UnityEvent;
-            if (ev == null) { ev = new UnityEvent(); evField.SetValue(interactable, ev); }
-            ev.AddListener(pickup.Pickup);
-        }
-        else Debug.LogWarning("Could not hook dropped item to Interactable");
-
-        FieldInfo promptField = typeof(Interactable).GetField("interactionPrompt", flags);
-        if (promptField != null) promptField.SetValue(interactable, "[e] pick");
+        interactable.SetPrompt("[e] pick up" + item.displayName);
+        interactable.AddInteractListener(pickup.Pickup);
     }
 
     static Sprite defaultSprite;
