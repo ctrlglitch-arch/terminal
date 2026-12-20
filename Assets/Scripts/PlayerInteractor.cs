@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using TMPro;
 
 public class PlayerInteractor : MonoBehaviour
 {
@@ -7,31 +8,66 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private float interactionRadius = 1.5f;
     [SerializeField] private LayerMask interactableLayers = ~0;
 
+    [Header("Interaction UI")]
+    [SerializeField] private GameObject interactionPanel;
+    [SerializeField] private TMP_Text interactionText;
+    [SerializeField] private TMP_Text actionText;
+
+    [SerializeField] private string defaultActionText = "[E] Pick";
+
     private Interactable currentInteractable;
 
-    void Update()
+    private void Awake()
+    {
+        // The proximity UI must never be visible at game start.
+        HideInteractionUI();
+    }
+
+    private void Update()
     {
         FindNearestInteractable();
 
-        if (currentInteractable != null && Input.GetKeyDown(KeyCode.E))
+        if (currentInteractable == null)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.E))
         {
             currentInteractable.Interact();
+
+            // Refresh in case the interaction made the object unavailable.
+            FindNearestInteractable();
         }
     }
 
-    void FindNearestInteractable()
+    private void FindNearestInteractable()
     {
         Collider2D[] nearbyObjects = Physics2D.OverlapCircleAll(
-            transform.position,
-            interactionRadius,
-            interactableLayers
-        );
+    transform.position,
+    interactionRadius,
+    interactableLayers
+);
+if (nearbyObjects.Length > 0)
+{
+    foreach (Collider2D col in nearbyObjects)
+    {
+        Interactable obj = col.GetComponentInParent<Interactable>();
 
-        currentInteractable = null;
+        Debug.Log(
+            "Detected: " + col.name +
+            " | Interactable: " + (obj != null) +
+            " | CanInteract: " + (obj != null && obj.CanInteract)
+        );
+    }
+}
+
+        Interactable nearestInteractable = null;
         float closestDistance = float.MaxValue;
 
         foreach (Collider2D nearbyObject in nearbyObjects)
         {
+            if (nearbyObject == null)
+                continue;
+
             Interactable interactable =
                 nearbyObject.GetComponentInParent<Interactable>();
 
@@ -43,29 +79,43 @@ public class PlayerInteractor : MonoBehaviour
             if (distance < closestDistance)
             {
                 closestDistance = distance;
-                currentInteractable = interactable;
+                nearestInteractable = interactable;
             }
+        }
+
+        currentInteractable = nearestInteractable;
+
+        if (currentInteractable != null)
+            ShowInteractionUI(currentInteractable);
+        else
+            HideInteractionUI();
+    }
+
+    private void ShowInteractionUI(Interactable interactable)
+    {
+        if (interactionPanel != null &&
+            !interactionPanel.activeSelf)
+        {
+            interactionPanel.SetActive(true);
+        }
+
+        if (interactionText != null)
+            interactionText.text = interactable.InteractionPrompt;
+
+        if (actionText != null)
+            actionText.text = defaultActionText;
+    }
+
+    private void HideInteractionUI()
+    {
+        if (interactionPanel != null &&
+            interactionPanel.activeSelf)
+        {
+            interactionPanel.SetActive(false);
         }
     }
 
-    void OnGUI()
-    {
-       
-        if (currentInteractable == null) return;
-
-        GUIStyle style = new GUIStyle(GUI.skin.label);
-        style.fontSize = 22;
-        style.alignment = TextAnchor.MiddleCenter;
-        style.normal.textColor = Color.white;
-
-        GUI.Label(
-            new Rect(0, Screen.height - 100, Screen.width, 40),
-            currentInteractable.InteractionPrompt,
-            style
-        );
-    }
-
-    void OnDrawGizmosSelected()
+    private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, interactionRadius);
